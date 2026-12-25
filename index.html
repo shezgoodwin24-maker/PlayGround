@@ -65,8 +65,8 @@
     .toast{background:#f2c84b;color:#171d1f;font-weight:800;box-shadow:0 8px 26px #05090980}
     .city-badge{position:absolute;z-index:3;top:17px;left:17px;display:grid;gap:4px;padding:9px 12px;border-left:3px solid #f2c84b;background:rgba(19,25,26,.76);box-shadow:0 6px 20px #080c0d55;backdrop-filter:blur(8px)}
     .city-badge b{font-size:10px;letter-spacing:1.6px;color:#f2c84b}.city-badge span{font-size:8px;letter-spacing:1px;color:#c3cbc0}
-    .money-hud{position:absolute;z-index:3;top:17px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:46px;padding:7px 12px 7px 10px;border:1px solid #59615a;border-radius:10px;background:rgba(19,25,26,.92);box-shadow:0 8px 24px #080c0d80;backdrop-filter:blur(10px)}
-    .money-hud .balance{display:grid;gap:1px}.money-hud small{font-size:8px;text-transform:uppercase;letter-spacing:.8px;color:#aeb7af}.money-hud strong{font-size:20px;line-height:1;color:#f2c84b}.money-hud .rate{padding-left:12px;border-left:1px solid #46504f;font-size:11px;font-weight:800;color:#dfe5dd;white-space:nowrap}.money-hud .rate span{color:#f2c84b}
+    .money-hud{position:absolute;z-index:3;top:17px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:38px;padding:5px 9px 5px 8px;border:1px solid #59615a;border-radius:8px;background:rgba(19,25,26,.92);box-shadow:0 6px 18px #080c0d80;backdrop-filter:blur(10px)}
+    .money-hud .balance{display:grid;gap:0}.money-hud small{font-size:7px;text-transform:uppercase;letter-spacing:.6px;color:#aeb7af}.money-hud strong{font-size:16px;line-height:1;color:#f2c84b}.money-hud .rate{padding-left:8px;border-left:1px solid #46504f;font-size:9px;font-weight:800;color:#dfe5dd;white-space:nowrap}.money-hud .rate span{color:#f2c84b}
     .tools-menu{position:absolute;z-index:20;top:12px;right:14px;display:grid;justify-items:end}
     .tools-toggle{width:44px;height:44px;border:1px solid #59615a;border-radius:10px;background:rgba(20,26,28,.96);color:#f2c84b;font-size:20px;font-weight:800;box-shadow:0 8px 24px #080c0d80;backdrop-filter:blur(12px);cursor:pointer;touch-action:manipulation}
     .tools-toggle:hover,.tools-toggle:focus-visible{background:#303938;border-color:#f2c84b;outline:none}
@@ -76,7 +76,7 @@
     .upgrade-menu{width:100%}.upgrade-menu>.menu-trigger{width:100%;text-align:left}
     .upgrade-popover{top:50%;right:calc(100% + 8px);left:auto;transform:translate(6px,-50%);width:210px}
     .upgrade-menu.open .upgrade-popover{transform:translate(0,-50%)}
-    @media(max-width:700px){.side{background:rgba(22,28,30,.98)}.city-badge{top:12px;left:10px;padding:7px 9px}.city-badge span{font-size:7px}.money-hud{top:calc(8px + env(safe-area-inset-top));left:50%;height:44px;padding:6px 9px;gap:8px}.money-hud strong{font-size:17px}.money-hud .rate{padding-left:8px;font-size:9px}.tools-menu{top:calc(8px + env(safe-area-inset-top));right:9px}}
+    @media(max-width:700px){.side{background:rgba(22,28,30,.98)}.city-badge{top:12px;left:10px;padding:7px 9px}.city-badge span{font-size:7px}.money-hud{top:calc(8px + env(safe-area-inset-top));left:50%;height:36px;padding:5px 8px;gap:6px}.money-hud strong{font-size:15px}.money-hud .rate{padding-left:6px;font-size:8px}.tools-menu{top:calc(8px + env(safe-area-inset-top));right:9px}}
   </style>
 </head>
 <body>
