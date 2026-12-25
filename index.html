@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Metrostead</title>
+  <style>
+    :root{--ink:#172234;--paper:#f5efdf;--green:#5c8c62;--gold:#ddb45b;--cream:#fffaf0}
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--ink);background:#dbe1d2;touch-action:none}
+    button{font:inherit;color:inherit}
+    #app{height:100%;display:grid;grid-template-columns:230px 1fr 280px;background:#dde3d2}
+    .side{z-index:5;background:rgba(250,247,238,.97);border-right:1px solid #cbd1c3;padding:18px 16px;display:flex;flex-direction:column;min-height:0}
+    .right{border-right:0;border-left:1px solid #cbd1c3}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--ink);color:white;display:grid;place-items:center;font-size:20px}.brand h1{font-size:17px;margin:0;letter-spacing:.2px}.brand small{color:#758071;font-size:11px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.stat{background:#edf0e5;border:1px solid #dce2d2;border-radius:10px;padding:9px}.stat b{display:block;font-size:16px}.stat span{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#788071}
+    .panel-title{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:#7b8275;font-weight:800;margin:10px 0 8px}
+    .build-list{display:grid;gap:7px}.build-btn{height:58px;border:1px solid #d7dccd;border-radius:10px;background:#fffef8;text-align:left;padding:8px 9px;display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;cursor:pointer;transition:.15s}.build-btn:hover,.build-btn.active{border-color:#6d9272;box-shadow:0 3px 12px #6b765914;transform:translateY(-1px)}.build-btn.active{background:#edf4ea}.icon{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-size:20px;background:#edf0e5}.build-btn strong{display:block;font-size:12px}.build-btn small{display:block;color:#808678;font-size:10px;margin-top:2px}.cost{font-size:11px;font-weight:800;color:#9a7440}
+    #world{position:relative;overflow:hidden;background:#bfcbb1;cursor:crosshair;isolation:isolate}.grid-canvas{position:absolute;inset:-80px;transform-origin:center}
+    .tile{position:absolute;width:64px;height:64px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#d6dab9;cursor:pointer;transition:filter .12s}.tile:hover{filter:brightness(1.08)}.tile.road{background:#b8b49e}.tile.park{background:#87a66d}.tile.house{background:#e6ca86}.tile.shop{background:#ddaa67}.tile.apartment{background:#aab8ae}.tile.industrial{background:#a7a798}.tile .building{position:absolute;left:50%;top:50%;transform:translate(-50%, -68%);font-size:32px;filter:drop-shadow(0 5px 2px #54604b55);pointer-events:none}.tile.ghost{filter:brightness(.78);outline:2px solid #fff}.tile.invalid{filter:grayscale(.7) brightness(.65)}
+    .topbar{position:absolute;z-index:4;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(255,252,242,.92);border:1px solid #ccd2c2;border-radius:12px;box-shadow:0 7px 25px #65715320}.topbar button{border:0;background:transparent;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer}.topbar button:hover{background:#edf0e5}.topbar .selected{background:var(--ink)!important;color:white}
+    .toast{position:absolute;z-index:8;left:50%;bottom:18px;transform:translate(-50%,20px);background:var(--ink);color:white;border-radius:9px;padding:9px 13px;font-size:12px;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .objective{background:var(--ink);color:white;border-radius:12px;padding:13px;margin-bottom:14px}.objective small{color:#bac4b3;text-transform:uppercase;font-size:9px;letter-spacing:.9px}.objective h3{margin:5px 0 9px;font-size:14px}.progress{height:6px;background:#394758;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:#e5c36f;width:0%;transition:.3s}
+    .legend{display:grid;gap:8px}.legend-row{display:flex;justify-content:space-between;font-size:11px;border-bottom:1px solid #edf0e7;padding-bottom:7px}.legend-row span{color:#777f72}.right .build-list{margin-top:auto}.mini-log{font-size:11px;color:#737d70;line-height:1.55;height:84px;overflow:hidden}.mini-log b{color:var(--ink)}
+    #pauseBtn{margin-top:auto;height:38px;border:1px solid #d7dccd;background:#fffef8;border-radius:9px;font-weight:700;cursor:pointer}
+    @media(max-width:900px){#app{grid-template-columns:190px 1fr 230px}.side{padding:12px}.build-btn{height:52px}.topbar{top:8px}}
+    @media(max-width:700px){#app{grid-template-columns:1fr;grid-template-rows:62px 1fr 92px}.side{padding:7px 10px;border:0;border-bottom:1px solid #cbd1c3}.brand{margin:0}.brand small,.stats,.side>.panel-title,.legend,.objective,.mini-log,#pauseBtn,.right .panel-title{display:none}.left{grid-row:1}.right{grid-row:3;border-top:1px solid #cbd1c3}.right .build-list{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.right .build-list .build-btn{height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:center;padding:4px}.right .build-list .build-btn small,.right .build-list .build-btn strong{display:none}.right .build-list .cost{font-size:9px}.right .build-list .icon{width:34px;height:34px}.topbar{top:70px}.left .build-list{display:none}.brand h1{font-size:15px}}
+  </style>
+</head>
+<body>
+<div id="app">
+  <aside class="side left">
+    <div class="brand"><div class="brand-mark">⌂</div><div><h1>Metrostead</h1><small>Community planner</small></div></div>
+    <div class="stats"><div class="stat"><b id="coins">240</b><span>Coins</span></div><div class="stat"><b id="population">12</b><span>Population</span></div><div class="stat"><b id="happiness">82%</b><span>Happiness</span></div><div class="stat"><b id="income">+8</b><span>Per minute</span></div></div>
+    <div class="panel-title">Daily objective</div>
+    <div class="objective"><small>Town goal</small><h3 id="goalText">Build 3 homes</h3><div class="progress"><i id="goalProgress"></i></div></div>
+    <div class="panel-title">City overview</div>
+    <div class="legend"><div class="legend-row"><b>Residential</b><span id="homesCount">0 homes</span></div><div class="legend-row"><b>Commerce</b><span id="shopsCount">0 shops</span></div><div class="legend-row"><b>Green space</b><span id="parksCount">0 parks</span></div></div>
+    <button id="pauseBtn">Pause city</button>
+  </aside>
+  <main id="world"><div id="grid" class="grid-canvas"></div><div class="topbar"><button id="panBtn" class="selected">Hand</button><button id="deleteBtn">Demolish</button><button id="centerBtn">Center</button></div><div id="toast" class="toast"></div></main>
+  <aside class="side right">
+    <div class="panel-title">Build</div><div id="buildList" class="build-list"></div>
+    <div class="panel-title">Latest</div><div class="mini-log" id="log"><b>Welcome!</b><br>Your first residents are waiting.</div>
+  </aside>
+</div>
+<script>
+const types={house:{name:'Townhouse',icon:'⌂',cost:30,emoji:'🏠',pop:4,income:3},shop:{name:'Corner shop',icon:'◆',cost:55,emoji:'🏪',pop:2,income:7},park:{name:'Pocket park',icon:'♣',cost:20,emoji:'🌳',pop:0,income:-1,happy:8},apartment:{name:'Apartments',icon:'▦',cost:90,emoji:'🏢',pop:12,income:10},industrial:{name:'Workshop',icon:'⚙',cost:75,emoji:'🏭',pop:3,income:12,happy:-3},road:{name:'Cobble road',icon:'═',cost:8,emoji:'',pop:0,income:0}};
+let coins=240,population=12,happiness=82,selected=null,mode='build',homes=0,shops=0,parks=0,paused=false;
+const world=document.getElementById('world'),grid=document.getElementById('grid'),buildList=document.getElementById('buildList');
+const tiles=new Map();
+function key(x,y){return x+','+y}function getQ(x,y){return x+y/2}function getR(y){return y/1.732}
+function posFromXY(x,y){const r=Math.round(y/48);const q=Math.round((x-r*32)/55.5);return[q,r]}function px(q,r){return{x:80+r*32+q*55.5,y:80+r*48}}
+function makeGrid(){grid.innerHTML='';tiles.clear();for(let r=-6;r<=6;r++){for(let q=-7;q<=7;q++){const o=px(q,r);if(o.x< -10||o.x>world.clientWidth+150||o.y< -10||o.y>world.clientHeight+150)continue;const el=document.createElement('div');el.className='tile';el.dataset.q=q;el.dataset.r=r;el.style.left=(o.x-32)+'px';el.style.top=(o.y-32)+'px';el.onclick=()=>place(q,r,el);grid.appendChild(el);tiles.set(key(q,r),el)}}}
+function buildButtons(){buildList.innerHTML='';Object.entries(types).forEach(([id,t])=>{const b=document.createElement('button');b.className='build-btn';b.onclick=()=>{selected=id;mode='build';document.querySelectorAll('.build-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.topbar button').forEach(x=>x.classList.remove('selected'));toast(t.name+' selected')};b.innerHTML=`<div class="icon">${t.icon}</div><div><strong>${t.name}</strong><small>${t.pop?'+'+t.pop+' residents':''}</small></div><div class="cost">${t.cost}</div>`;buildList.appendChild(b)})}
+function place(q,r,el){if(mode==='delete'){if(el.dataset.type){const t=types[el.dataset.type];coins=Math.max(0,coins-Math.floor(t.cost*.15));population-=t.pop||0;if(el.dataset.type==='house')homes--;if(el.dataset.type==='shop')shops--;if(el.dataset.type==='park')parks--;el.dataset.type='';el.className='tile';el.innerHTML='';update();toast('Building cleared')}else toast('Nothing to demolish');return}if(!selected)return;const t=types[selected];if(el.dataset.type){toast('This plot is occupied');return}if(coins<t.cost){toast('Not enough coins');return}coins-=t.cost;el.dataset.type=selected;el.className='tile '+selected;el.innerHTML=t.emoji?`<span class="building">${t.emoji}</span>`:'';population+=t.pop||0;happiness=Math.max(20,Math.min(100,happiness+(t.happy||0)));if(selected==='house')homes++;if(selected==='shop')shops++;if(selected==='park')parks++;update();toast(t.name+' built');}
+function update(){document.getElementById('coins').textContent=Math.max(0,coins);document.getElementById('population').textContent=population;document.getElementById('happiness').textContent=happiness+'%';let income=8;Object.values(tiles).length;tiles.forEach(el=>{if(el.dataset.type&&types[el.dataset.type])income+=types[el.dataset.type].income||0});document.getElementById('income').textContent=(income>=0?'+':'')+income;document.getElementById('homesCount').textContent=homes+' homes';document.getElementById('shopsCount').textContent=shops+' shops';document.getElementById('parksCount').textContent=parks+' parks';const pct=Math.min(100,homes/3*100);document.getElementById('goalProgress').style.width=pct+'%';if(homes>=3)document.getElementById('goalText').textContent='Goal complete!'}
+let toastTimer;function toast(s){const e=document.getElementById('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),1400)}
+document.getElementById('deleteBtn').onclick=e=>{mode='delete';selected=null;document.querySelectorAll('.build-btn').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.topbar button').forEach(x=>x.classList.remove('selected'));e.target.classList.add('selected');toast('Select a building to clear')};document.getElementById('panBtn').onclick=e=>{mode='build';document.querySelectorAll('.topbar button').forEach(x=>x.classList.remove('selected'));e.target.classList.add('selected')};document.getElementById('centerBtn').onclick=()=>{makeGrid();toast('Map centered')};document.getElementById('pauseBtn').onclick=e=>{paused=!paused;e.textContent=paused?'Resume city':'Pause city';toast(paused?'City paused':'City resumed')};
+setInterval(()=>{if(!paused){let income=8;tiles.forEach(el=>{if(el.dataset.type&&types[el.dataset.type])income+=types[el.dataset.type].income||0});coins+=Math.max(1,income);update()}},15000);
+function seed(){makeGrid();buildButtons();[[0,0,'house'],[-1,0,'road'],[1,0,'road'],[0,-1,'park'],[2,1,'shop'],[-2,-1,'road']].forEach(([q,r,id])=>{const el=tiles.get(key(q,r));if(el){el.dataset.type=id;el.className='tile '+id;const t=types[id];el.innerHTML=t.emoji?`<span class="building">${t.emoji}</span>`:'';if(id==='house')homes++;if(id==='shop')shops++;if(id==='park')parks++}});population=12+homes*4+shops*2;update()}
+seed();window.onresize=()=>makeGrid();
+</script>
+</body>
+</html>
