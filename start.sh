@@ -22,4 +22,4 @@ with open(metadata_path, "w", encoding="utf-8") as handle:
 PY
 
 export PROJECT_DIR PORT
-/usr/bin/time -p node /tmp/playground-static-server.cjs
+exec /usr/bin/time -p node "$PROJECT_DIR/static-server.cjs"

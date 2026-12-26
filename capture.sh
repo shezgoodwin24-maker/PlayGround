@@ -7,7 +7,7 @@ cd "$PROJECT_DIR"
 : "${CAPTURE_URL:?Set CAPTURE_URL}"
 : "${CAPTURE_DIR:?Set CAPTURE_DIR}"
 
-/usr/bin/time -p mkdir -p "$CAPTURE_DIR"
+/usr/bin/time -p mkdir -p "$CAPTURE_DIR" || exit 1
 
 runtime="$HOME/.local/share/omgithub-playwright"
 config="$runtime/linux.json"
@@ -16,10 +16,17 @@ if [[ ! -f "$config" || ! -f "$runtime/node_modules/playwright/package.json" ]];
   exit 75
 fi
 
-/usr/bin/time -p bash -c 'test -s "$1"' _ "$runtime/display" 2>/dev/null || {
+/usr/bin/time -p test -s "$runtime/display" 2>/dev/null || {
   echo "Playwright display is unavailable; temporary capture infrastructure failure." >&2
   exit 75
 }
-export DISPLAY=":$(cat "$runtime/display")"
+DISPLAY_VALUE="$(/usr/bin/time -p cat "$runtime/display")"
+if [[ ! "$DISPLAY_VALUE" =~ ^[0-9]+$ ]]; then
+  echo "Invalid Playwright display; temporary capture infrastructure failure." >&2
+  exit 75
+fi
+export DISPLAY=":$DISPLAY_VALUE"
 
-/usr/bin/time -p node /tmp/capture-hearth-hollow.cjs "$runtime" "$config" "$CAPTURE_URL" "$CAPTURE_DIR"
+/usr/bin/time -p node "$PROJECT_DIR/capture.cjs" "$runtime" "$config" "$CAPTURE_URL" "$CAPTURE_DIR"
+status=$?
+exit "$status"
