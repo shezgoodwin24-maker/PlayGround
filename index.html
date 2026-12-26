@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101513" />
+  <title>Second Sight — The Lantern Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="game" class="game-shell">
+    <section class="world" id="world" aria-label="Your pawnshop">
+      <div class="world-noise"></div>
+      <div class="top-glow"></div>
+      <div class="back-wall"></div>
+      <div class="left-wall"></div>
+      <div class="right-wall"></div>
+      <div class="floor"></div>
+      <div class="window"><div class="window-light"></div><span>OLD QUAY · 08:14</span><i></i></div>
+      <div class="wall-clock"><div class="clock-face"><b>●</b></div></div>
+      <div class="sign"><small>EST. 1987</small><strong>THE LANTERN<br>EXCHANGE</strong></div>
+      <div class="shelf shelf-left"><div class="shelf-top"></div><div class="shelf-board"></div><div class="shelf-board second"></div><div class="shelf-post p1"></div><div class="shelf-post p2"></div><span class="shelf-item vase"></span><span class="shelf-item books"></span><span class="shelf-item frame"></span></div>
+      <div class="shelf shelf-right"><div class="shelf-top"></div><div class="shelf-board"></div><div class="shelf-board second"></div><div class="shelf-post p1"></div><div class="shelf-post p2"></div><span class="shelf-item clock-item"></span><span class="shelf-item box-item"></span></div>
+      <div class="counter"><div class="counter-top"></div><div class="counter-front"><div class="drawer"></div><div class="drawer second-drawer"></div><div class="counter-gold"></div></div></div>
+      <div class="desk-lamp"><i></i><b></b><span></span></div>
+      <div class="inspection-mat"><span>LEARN THE STORY<br>BEFORE THE PRICE</span></div>
+      <div class="item-prop" id="world-item"><div class="prop-shape watch-prop"><span></span></div></div>
+      <div class="customer" id="customer-figure"><div class="customer-shadow"></div><div class="legs"><i></i><b></b></div><div class="torso"><i></i><b></b><span></span></div><div class="neck"></div><div class="head"><i class="hair"></i><b></b><span></span></div><div class="arm arm-left"></div><div class="arm arm-right"></div></div>
+      <button class="hotspot door-hotspot" id="door-hotspot" aria-label="Shop door"><span></span></button>
+      <button class="hotspot display-hotspot" id="display-hotspot" aria-label="Display case"><span></span></button>
+      <div class="display-case"><div class="case-glass"></div><div class="case-body"></div><div class="case-treasure">✦</div></div>
+      <div class="vignette"></div>
+      <div class="crosshair"><i></i><b></b></div>
+      <div class="world-prompt" id="world-prompt">WASD move <span>·</span> mouse look <span>·</span> click to interact</div>
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </section>
+
+    <header class="topbar">
+      <div class="brand-mark">✦</div><div class="brand"><strong>SECOND SIGHT</strong><small>THE LANTERN EXCHANGE</small></div>
+      <div class="day-chip"><span class="live-dot"></span><span id="day-label">DAY 01</span><i></i><span id="weather-label">FOG ON THE QUAY</span></div>
+      <button class="icon-btn sound-toggle" id="sound-toggle" title="Toggle ambience">♫</button>
+      <button class="icon-btn help-toggle" id="help-toggle" title="How to play">?</button>
+      <div class="wallet"><small>AVAILABLE CAPITAL</small><strong id="cash-label">$480</strong></div>
+    </header>
+
+    <aside class="left-rail">
+      <button class="rail-button active" data-panel="counter" title="Counter"><span>◈</span><small>COUNTER</small></button>
+      <button class="rail-button" data-panel="ledger" title="Ledger"><span>▤</span><small>LEDGER</small><em id="inventory-count">0</em></button>
+      <button class="rail-button" data-panel="shop" title="Shop upgrades"><span>⌂</span><small>SHOP</small></button>
+      <div class="rail-bottom"><span class="rep-star">✧</span><small>REP</small><strong id="rep-label">1</strong></div>
+    </aside>
+
+    <section class="main-panel">
+      <div class="panel-kicker"><span id="phase-kicker">THE FRONT COUNTER</span><span class="kicker-line"></span><span id="shift-label">3 VISITORS LEFT</span></div>
+      <div class="customer-heading">
+        <div class="avatar" id="avatar"><span>?</span></div>
+        <div class="customer-meta"><div class="customer-name" id="customer-name">A quiet morning</div><div class="customer-sub" id="customer-sub">The bell above the door waits to ring.</div></div>
+        <div class="patience" id="patience-block"><small>PATIENCE</small><div class="patience-track"><i id="patience-fill"></i></div><span id="patience-label">—</span></div>
+      </div>
+      <div class="conversation" id="conversation"><div class="quote-mark">“</div><p id="dialogue">The shop is yours. A little patience, a sharp eye, and an honest ledger go a long way.</p><small id="dialogue-source">YOUR GRANDFATHER'S NOTEBOOK</small></div>
+      <div class="item-card" id="item-card">
+        <div class="item-visual" id="item-visual"><div class="item-halo"></div><div class="item-art" id="item-art"><div class="art-inner"></div></div><div class="visual-label">CLICK · DRAG TO TURN</div><button class="rotate-button" id="rotate-item" title="Rotate item">⟳</button></div>
+        <div class="item-details"><div class="item-topline"><span class="tag" id="category-tag">OFFERED ITEM</span><span class="tag tag-risk" id="risk-tag">UNVERIFIED</span></div><h2 id="item-name">A little mystery</h2><p class="item-desc" id="item-desc">Every object has a story. Find out what this one is hiding.</p>
+          <div class="value-row"><div><small>ASKING</small><strong id="asking-price">—</strong></div><div><small>EST. MARKET</small><strong id="market-price">Unknown</strong></div><div><small>YOUR OFFER</small><strong id="offer-price">$0</strong></div></div>
+          <div class="inspection-row" id="inspection-row"><button class="inspect-chip" data-test="look"><span>◉</span><b>EXAMINE</b><small>free</small></button><button class="inspect-chip" data-test="verify"><span>⌕</span><b>VERIFY</b><small id="verify-cost">$8</small></button><button class="inspect-chip" data-test="history"><span>▤</span><b>TRACE</b><small id="trace-cost">$12</small></button></div>
+          <div class="evidence" id="evidence"><div class="evidence-title"><span>FIELD NOTES</span><small id="evidence-count">0 / 3</small></div><div id="evidence-list"><p class="empty-evidence">No clues yet. Turn it over and take a closer look.</p></div></div>
+        </div>
+      </div>
+      <div class="deal-area" id="deal-area">
+        <div class="offer-control"><div class="offer-caption"><span>YOUR OFFER</span><span id="offer-caption">Move the slider to make an offer</span></div><div class="slider-row"><span>$0</span><input id="offer-slider" type="range" min="0" max="100" value="0"><span id="slider-max">$0</span></div></div>
+        <div class="action-row"><button class="btn btn-quiet" id="pass-button">PASS · LET IT GO</button><button class="btn btn-primary" id="offer-button">MAKE AN OFFER <span>↗</span></button></div>
+      </div>
+      <div class="idle-actions" id="idle-actions"><button class="btn btn-primary btn-wide" id="welcome-button">OPEN FOR BUSINESS <span>↗</span></button><button class="text-action" id="end-day-button">Close up for the day</button></div>
+    </section>
+
+    <aside class="right-panel">
+      <div class="right-heading"><div><small>THE DAY'S BOOK</small><h3>Shop ledger</h3></div><span class="ledger-icon">▤</span></div>
+      <div class="stat-grid"><div><small>SALES TODAY</small><strong id="sales-today">$0</strong></div><div><small>REPUTATION</small><strong id="reputation-stat">1 <i>✧</i></strong></div></div>
+      <div class="ledger-divider"></div>
+      <div class="mini-section"><div class="mini-title"><span>ON THE COUNTER</span><span class="status-pill" id="counter-status">CLEAR</span></div><div class="counter-summary" id="counter-summary"><div class="empty-silhouette">◈</div><p>Waiting for the door to open.</p></div></div>
+      <div class="mini-section inventory-mini"><div class="mini-title"><span>YOUR STOCK</span><button class="link-button" data-panel="ledger">VIEW ALL ↗</button></div><div id="mini-inventory"><p class="muted-copy">Purchased pieces will appear here.</p></div></div>
+      <div class="shift-card"><div class="shift-sun">☼</div><div><small>SHIFT NOTES</small><p id="shift-note">Trust, but verify. A quick check now can save a fortune later.</p></div></div>
+      <div class="bottom-credit">OLD QUAY DISTRICT <span>·</span> 08:14 AM</div>
+    </aside>
+
+    <div class="modal-backdrop hidden" id="modal-backdrop"><div class="modal" id="modal"><button class="modal-close" id="modal-close">×</button><div id="modal-content"></div></div></div>
+    <div class="toast-stack" id="toast-stack"></div>
+    <div class="sound-wave" id="sound-wave"><span></span><span></span><span></span><span></span></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
