@@ -40,7 +40,7 @@
     { id: 'goodwill', title: 'A fair day’s trade', text: 'Serve 3 customers with a smile.', kind: 'sales', target: 3, gold: 12, rep: 'charter', repGain: 12, icon: '♛' },
     { id: 'charm', title: 'A traveler’s token', text: 'Find 1 carved charm for the road.', kind: 'gather', item: 'charm', target: 1, gold: 14, rep: 'greenward', repGain: 13, icon: '🪵' }
   ];
-  const freshState = () => ({ day: 1, phase: 'morning', gold: 42, renown: 0, stock: { bread: 3, herbs: 2, candle: 3, potion: 1, wool: 2, iron: 2, cheese: 2, charm: 1, bandage: 1, ore: 0 }, factions: { charter: 0, greenward: 0, lantern: 0, wayfarers: 0 }, missions: [], offers: [], sales: 0, gathered: {}, visitors: [], servedToday: 0, nightDone: false, lastNight: '' });
+  const freshState = () => ({ day: 1, phase: 'dawn', shuttersOpen: false, gold: 42, renown: 0, stock: { bread: 3, herbs: 2, candle: 3, potion: 1, wool: 2, iron: 2, cheese: 2, charm: 1, bandage: 1, ore: 0 }, factions: { charter: 0, greenward: 0, lantern: 0, wayfarers: 0 }, missions: [], offers: [], sales: 0, gathered: {}, visitors: [], servedToday: 0, nightDone: false, lastNight: '' });
   let state = load();
   let queue = [];
   let activeCustomer = null;
@@ -51,7 +51,13 @@
       const saved = JSON.parse(localStorage.getItem('hearth-hollow-save'));
       if (!saved) return freshState();
       const base = freshState();
-      return { ...base, ...saved, stock: { ...base.stock, ...saved.stock }, factions: { ...base.factions, ...saved.factions }, gathered: { ...base.gathered, ...saved.gathered } };
+      const merged = { ...base, ...saved, stock: { ...base.stock, ...saved.stock }, factions: { ...base.factions, ...saved.factions }, gathered: { ...base.gathered, ...saved.gathered } };
+      if (typeof saved.shuttersOpen !== 'boolean') {
+        merged.shuttersOpen = merged.phase === 'morning';
+        if (merged.phase === 'morning') merged.phase = 'dawn';
+        if (merged.phase === 'dawn') merged.shuttersOpen = false;
+      }
+      return merged;
     } catch { return freshState(); }
   }
   function save() { try { localStorage.setItem('hearth-hollow-save', JSON.stringify(state)); $('#saveStatus').textContent = 'AUTOSAVED TO THIS DEVICE'; } catch {} }
@@ -81,19 +87,19 @@
   function render() {
     $('#dayNum').textContent = state.day;
     $('#footerDay').textContent = state.day;
-    $('#phaseText').textContent = state.phase === 'morning' ? 'MORNING' : state.phase === 'night' ? 'AFTER DARK' : 'NEW DAWN';
-    $('#dayHeadline').textContent = state.phase === 'morning' ? (state.day === 1 ? 'A fresh start' : 'The day is yours') : state.phase === 'night' ? 'The shop is closed' : 'A new day begins';
+    $('#phaseText').textContent = state.phase === 'night' ? 'AFTER DARK' : state.phase === 'dawn' ? 'BEFORE OPENING' : 'MORNING';
+    $('#dayHeadline').textContent = state.phase === 'dawn' ? 'Prepare for the day' : state.phase === 'morning' ? (state.day === 1 ? 'The shutters are open' : 'The day is yours') : state.phase === 'night' ? 'The shop is closed' : 'A new day begins';
     $('#gold').textContent = fmtGold(state.gold);
     $('#renown').textContent = state.renown;
     $('#stockCount').textContent = Object.values(state.stock).reduce((a,b) => a + b, 0);
     $('#visitors').textContent = state.servedToday + (activeCustomer ? 1 : 0);
     $('#goldNote').textContent = state.gold < 18 ? 'A little light in the purse' : state.gold > 100 ? 'A prosperous little shop' : 'A modest start';
     $('#stockNote').textContent = Object.values(state.stock).reduce((a,b)=>a+b,0) < 10 ? 'A few shelves look bare' : 'A tidy little selection';
-    $('#advanceBtn').innerHTML = state.phase === 'morning' ? 'Close shop <span>→</span>' : state.phase === 'night' ? (state.nightDone ? 'Begin next day <span>→</span>' : 'Skip the night <span>→</span>') : 'Open the shop <span>→</span>';
-    $('#shopStatus').textContent = state.phase === 'morning' ? 'OPEN FOR TRADE' : state.phase === 'night' ? 'CLOSED FOR THE NIGHT' : 'DAWN AT THE SHOP';
-    $('#shopFooterText').textContent = state.phase === 'morning' ? 'The bell is polished. Your shelves are ready.' : state.phase === 'night' ? (state.lastNight || 'The shutters are latched. What will the night bring?') : 'The kettle is on. A new day is waiting.';
+    $('#advanceBtn').innerHTML = state.phase === 'dawn' ? 'Open shutters <span>→</span>' : state.phase === 'morning' ? 'Close shop <span>→</span>' : state.phase === 'night' ? (state.nightDone ? 'Begin next day <span>→</span>' : 'Skip the night <span>→</span>') : 'Open shutters <span>→</span>';
+    $('#shopStatus').textContent = state.phase === 'dawn' ? 'SHUTTERS CLOSED' : state.phase === 'morning' ? 'OPEN FOR TRADE' : state.phase === 'night' ? 'CLOSED FOR THE NIGHT' : 'DAWN AT THE SHOP';
+    $('#shopFooterText').textContent = state.phase === 'dawn' ? 'Check the shelves, then open the shutters.' : state.phase === 'morning' ? 'The bell is polished. Your shelves are ready.' : state.phase === 'night' ? (state.lastNight || 'The shutters are latched. What will the night bring?') : 'The kettle is on. A new day is waiting.';
     $('#customerCount').textContent = `${state.servedToday}/${queue.length || 4}`;
-    const canTrade = state.phase === 'morning';
+    const canTrade = state.phase === 'morning' && state.shuttersOpen;
     $('#callCustomerBtn').disabled = !canTrade || (!!activeCustomer) || state.servedToday >= queue.length;
     $('#callCustomerBtn').textContent = !canTrade ? 'Shop is closed' : activeCustomer ? 'Serve your customer' : state.servedToday >= queue.length ? 'That’s everyone' : 'Next customer →';
     renderInventory(); renderCustomers(); renderMissions(); renderFactions(); renderNight(); renderScene(); save();
@@ -107,8 +113,11 @@
     const button = $('#sceneCustomer');
     if (!button) return;
     button.classList.toggle('is-serving', !!activeCustomer);
-    button.classList.toggle('is-closed', state.phase !== 'morning');
-    if (state.phase !== 'morning') {
+    button.classList.toggle('is-closed', state.phase !== 'morning' || !state.shuttersOpen);
+    if (state.phase === 'dawn' || (state.phase === 'morning' && !state.shuttersOpen)) {
+      button.innerHTML = `<span class="scene-customer-avatar">▰</span><span class="scene-customer-copy"><b>Shutters closed</b><small>Check stock, then open the shop</small></span>`;
+      button.disabled = true;
+    } else if (state.phase !== 'morning') {
       button.innerHTML = `<span class="scene-customer-avatar">${state.phase === 'night' ? '🌙' : '🌄'}</span><span class="scene-customer-copy"><b>${state.phase === 'night' ? 'Shop closed' : 'Morning mist'}</b><small>${state.phase === 'night' ? 'The lane is quiet' : 'Open for tomorrow'}</small></span>`;
       button.disabled = true;
     } else if (activeCustomer) {
@@ -132,7 +141,7 @@
   }
   function renderCustomers() {
     const area = $('#customerArea');
-    if (state.phase !== 'morning') { area.innerHTML = `<div class="empty-customers">${state.phase === 'night' ? 'No more customers tonight. The village belongs to the moon.' : 'Morning mist still hangs over the lane.'}</div>`; return; }
+    if (state.phase !== 'morning' || !state.shuttersOpen) { area.innerHTML = `<div class="empty-customers">${state.phase === 'night' ? 'No more customers tonight. The village belongs to the moon.' : 'The shutters are closed. Check your stock, then open the shop.'}</div>`; return; }
     if (!activeCustomer) {
       area.innerHTML = state.servedToday >= queue.length ? `<div class="empty-customers">You served every visitor today. The kettle can rest. <b>Close up when you’re ready.</b></div>` : `<div class="empty-customers">${state.servedToday === 0 ? 'The bell is quiet. Call in the first customer when you’re ready.' : `The counter is clear. ${queue.length - state.servedToday} more ${queue.length - state.servedToday === 1 ? 'visitor' : 'visitors'} may stop by today.`}<br><button class="sell-btn" style="margin-top:11px" id="inlineNext">Call next customer</button></div>`;
       const inline = $('#inlineNext'); if (inline) inline.addEventListener('click', nextCustomer);
@@ -164,7 +173,7 @@
     else if (!isNight) { result.textContent = ''; result.classList.remove('visible'); }
   }
   function nextCustomer() {
-    if (state.phase !== 'morning' || activeCustomer || state.servedToday >= queue.length) return;
+    if (state.phase !== 'morning' || !state.shuttersOpen || activeCustomer || state.servedToday >= queue.length) return;
     const person = queue[state.servedToday];
     activeCustomer = { person, item: rand(person.items) };
     state.visitors.push(person.name);
@@ -202,18 +211,22 @@
     state.missions = state.missions.filter(m => m.progress < m.target);
   }
   function advancePhase() {
-    if (state.phase === 'morning') {
+    if (state.phase === 'dawn') {
+      state.phase = 'morning'; state.shuttersOpen = true;
+      queue = todayQueue(); state.servedToday = 0; activeCustomer = null; state.lastNight = '';
+      toast('The shutters open on a new day.');
+    } else if (state.phase === 'morning') {
       if (activeCustomer) { toast('Finish with your customer before closing up.'); return; }
-      state.phase = 'night'; state.nightDone = false; state.lastNight = '';
+      state.phase = 'night'; state.shuttersOpen = false; state.nightDone = false; state.lastNight = '';
       toast('You turn the sign around. Night has come to the vale.');
     } else if (state.phase === 'night') {
       if (!state.nightDone) { state.nightDone = true; state.lastNight = 'You keep to the warm side of the door. A quiet night is its own reward.'; toast('A quiet night in. The shop is safe.'); }
       else startNewDay();
-    } else { state.phase = 'morning'; queue = todayQueue(); state.servedToday = 0; activeCustomer = null; state.lastNight = ''; toast('The shutters open on a new day.'); }
+    }
     render();
   }
   function startNewDay() {
-    state.day++; state.phase = 'dawn'; state.nightDone = false; state.servedToday = 0; activeCustomer = null; queue = todayQueue(); state.offers = makeOffers(); state.lastNight = '';
+    state.day++; state.phase = 'dawn'; state.shuttersOpen = false; state.nightDone = false; state.servedToday = 0; activeCustomer = null; queue = todayQueue(); state.offers = makeOffers(); state.lastNight = '';
     // A small daily upkeep keeps the shop economy moving without locking the player out.
     if (state.day % 3 === 0) { state.gold = Math.max(0, state.gold - 3); toast('Three coins for rent and firewood.'); }
     render();
@@ -247,7 +260,7 @@
     state.nightDone = true; state.lastNight = line; render(); toast('Night activity complete. Dawn is not far off.');
   }
   function openRestock() {
-    if (state.phase !== 'morning') { toast('The peddler only trades by daylight.'); return; }
+    if (state.phase === 'night') { toast('The peddler has gone for the night.'); return; }
     const available = ['bread','herbs','candle','potion','wool','iron','cheese','charm','bandage','ore'];
     openModal(`<button class="modal-close" data-close>×</button><span class="eyebrow">A WAGON AT THE DOOR</span><h2>Restock the shelves</h2><p>The traveling peddler’s prices are fair enough. Each bundle adds two of that item.</p><div class="restock-grid">${available.map(id => { const it=ITEMS[id], price=it.cost*2; return `<button class="restock-item" data-buy="${id}" ${state.gold < price ? 'disabled' : ''}><span>${it.icon}</span><span><b>${it.name}</b><small>2 for ${price}g · ${it.price}g each at your shop</small></span></button>`; }).join('')}</div><p style="margin-bottom:0">You have <b>${state.gold}g</b> in your purse.</p>`);
     document.querySelectorAll('[data-buy]').forEach(btn => btn.addEventListener('click', () => { const id=btn.dataset.buy, price=ITEMS[id].cost*2; if(state.gold<price) return; state.gold-=price; state.stock[id]=(state.stock[id]||0)+2; state.gathered[id]=(state.gathered[id]||0)+2; updateMissions('gather', id, 2); closeModal(); render(); toast(`Restocked ${ITEMS[id].name.toLowerCase()} ×2.`); }));
