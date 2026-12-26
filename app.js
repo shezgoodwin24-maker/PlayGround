@@ -72,6 +72,7 @@
   function bind() {
     $('#advanceBtn').addEventListener('click', advancePhase);
     $('#callCustomerBtn').addEventListener('click', nextCustomer);
+    $('#sceneCustomer').addEventListener('click', nextCustomer);
     $('#restockBtn').addEventListener('click', openRestock);
     $('#missionBoardBtn').addEventListener('click', openBoard);
     $('#soundToggle').addEventListener('click', (e) => { e.currentTarget.classList.toggle('is-muted'); toast(e.currentTarget.classList.contains('is-muted') ? 'The village settles into quiet.' : 'The little shop is alive with sound.'); });
@@ -95,7 +96,32 @@
     const canTrade = state.phase === 'morning';
     $('#callCustomerBtn').disabled = !canTrade || (!!activeCustomer) || state.servedToday >= queue.length;
     $('#callCustomerBtn').textContent = !canTrade ? 'Shop is closed' : activeCustomer ? 'Serve your customer' : state.servedToday >= queue.length ? 'That’s everyone' : 'Next customer →';
-    renderInventory(); renderCustomers(); renderMissions(); renderFactions(); renderNight(); save();
+    renderInventory(); renderCustomers(); renderMissions(); renderFactions(); renderNight(); renderScene(); save();
+  }
+  function renderScene() {
+    const shelf = $('#counterShelf');
+    if (shelf) {
+      const display = Object.entries(state.stock).filter(([,count]) => count > 0).slice(0, 5);
+      shelf.innerHTML = display.map(([id,count]) => `<span class="shelf-item" title="${ITEMS[id].name}">${ITEMS[id].icon}<i>${count}</i></span>`).join('');
+    }
+    const button = $('#sceneCustomer');
+    if (!button) return;
+    button.classList.toggle('is-serving', !!activeCustomer);
+    button.classList.toggle('is-closed', state.phase !== 'morning');
+    if (state.phase !== 'morning') {
+      button.innerHTML = `<span class="scene-customer-avatar">${state.phase === 'night' ? '🌙' : '🌄'}</span><span class="scene-customer-copy"><b>${state.phase === 'night' ? 'Shop closed' : 'Morning mist'}</b><small>${state.phase === 'night' ? 'The lane is quiet' : 'Open for tomorrow'}</small></span>`;
+      button.disabled = true;
+    } else if (activeCustomer) {
+      const person = activeCustomer.person;
+      button.innerHTML = `<span class="scene-customer-avatar">${person.face}</span><span class="scene-customer-copy"><b>${person.name}</b><small>At the counter · serve below</small></span>`;
+      button.disabled = true;
+    } else if (state.servedToday >= queue.length) {
+      button.innerHTML = `<span class="scene-customer-avatar">✓</span><span class="scene-customer-copy"><b>All served</b><small>Close up for the night</small></span>`;
+      button.disabled = true;
+    } else {
+      button.innerHTML = `<span class="scene-customer-avatar">🔔</span><span class="scene-customer-copy"><b>Ring the bell</b><small>Call in a customer</small></span>`;
+      button.disabled = false;
+    }
   }
   function renderInventory() {
     const items = Object.keys(ITEMS);
@@ -113,8 +139,8 @@
       return;
     }
     const person = activeCustomer.person, it = ITEMS[activeCustomer.item], have = state.stock[activeCustomer.item] || 0;
-    area.innerHTML = `<div class="customer-row"><div class="avatar">${person.face}</div><div class="customer-info"><b>${person.name}</b><small>${person.role}</small><div class="customer-need">“${person.line}” I’m after <strong>${it.icon} ${it.name}</strong> today.</div></div><div class="customer-actions"><button class="sell-btn" id="sellCustomer" ${have < 1 ? 'disabled' : ''}>${have ? `Sell · ${it.price}g` : 'Out of stock'}</button><button class="dismiss-btn" id="dismissCustomer">Not today</button></div></div>`;
-    $('#sellCustomer').addEventListener('click', sellToCustomer);
+    area.innerHTML = `<div class="customer-row active-trade"><div class="avatar">${person.face}<span class="avatar-badge">${faction(person.faction).icon}</span></div><div class="customer-info"><span class="trade-status">AT THE COUNTER</span><b>${person.name}</b><small>${person.role}</small><div class="customer-need">“${person.line}”</div></div><div class="trade-ticket"><span>WANTS</span><strong>${it.icon} ${it.name}</strong><small>${have} on the shelf · ${it.price}g</small></div><div class="customer-actions"><button class="sell-btn" id="sellCustomer" ${have < 1 ? 'disabled' : ''}>${have ? `Hand over sale · ${it.price}g` : 'Restock this item'}</button><button class="dismiss-btn" id="dismissCustomer">Send away</button></div></div>`;
+    $('#sellCustomer').addEventListener('click', () => { if (!have) openRestock(); else sellToCustomer(); });
     $('#dismissCustomer').addEventListener('click', () => { const name = activeCustomer.person.name; activeCustomer = null; state.servedToday++; render(); toast(`${name} thanks you and heads down the lane.`); });
   }
   function renderMissions() {
