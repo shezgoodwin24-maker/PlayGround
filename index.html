@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#171b16" />
+  <title>Hearth & Hollow — A Medieval Shopkeeper's Tale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Hearth and Hollow home"><span class="brand-mark">H</span><span>HEARTH <i>&</i> HOLLOW</span></a>
+      <div class="top-meta"><span class="season"><span class="sun-mark">☀</span> AUTUMN, 14TH DAY</span><span class="divider"></span><span class="weather">☁ &nbsp;MISTY MORNING</span></div>
+      <button class="sound-toggle" id="soundToggle" aria-label="Toggle ambient sound">♫ <span>AMBIENCE</span></button>
+    </header>
+
+    <main>
+      <section class="hero-row">
+        <div class="welcome-copy"><div class="eyebrow"><span class="eyebrow-line"></span> YOUR LITTLE CORNER OF THE KINGDOM</div><h1>A shop of your <em>own.</em></h1><p>Keep the hearth warm. Make a few friends. Try not to get robbed.</p></div>
+        <div class="day-card"><div class="day-card-icon">◷</div><div><span class="label">DAY <b id="dayNum">1</b> · <span id="phaseText">MORNING</span></span><strong id="dayHeadline">A fresh start</strong></div><button id="advanceBtn" class="advance-btn">Close shop <span>→</span></button></div>
+      </section>
+
+      <section class="stats-row" aria-label="Shop status">
+        <div class="stat"><div class="stat-icon coin-icon">◉</div><div><span>COIN PURSE</span><strong><b id="gold">42</b> <small>g</small></strong></div><span class="stat-note" id="goldNote">A modest start</span></div>
+        <div class="stat"><div class="stat-icon rep-icon">♧</div><div><span>LOCAL WORD</span><strong><b id="renown">0</b> <small>renown</small></strong></div><span class="stat-note">Known in the village</span></div>
+        <div class="stat"><div class="stat-icon stock-icon">▤</div><div><span>STOCK ON HAND</span><strong><b id="stockCount">0</b> <small>items</small></strong></div><span class="stat-note" id="stockNote">Your shelves need love</span></div>
+        <div class="stat visitors-stat"><div class="stat-icon visitor-icon">♙</div><div><span>TODAY'S VISITORS</span><strong><b id="visitors">0</b><small> / 5</small></strong></div><span class="stat-note">A quiet little morning</span></div>
+      </section>
+
+      <section class="main-grid">
+        <div class="left-column">
+          <article class="shop-card panel">
+            <div class="panel-heading"><div><span class="eyebrow">THE HIGH STREET · EST. 1324</span><h2>The Crooked Candlestick</h2></div><div class="open-badge"><i></i><span id="shopStatus">OPEN FOR TRADE</span></div></div>
+            <div class="shop-illustration">
+              <div class="scene-sun"></div><div class="scene-hill hill-back"></div><div class="scene-hill hill-front"></div>
+              <div class="shop-sign"><span>✦</span> GOODS & CURIOS <span>✦</span></div>
+              <div class="shop-building"><div class="roof"></div><div class="gable"><span>✦</span></div><div class="building-face"><div class="upper-window"><i></i></div><div class="awning"><span></span><span></span><span></span><span></span><span></span></div><div class="shop-window"><i>✧</i></div><div class="shop-door"><i></i></div></div></div>
+              <div class="crate crate-one">⌑</div><div class="crate crate-two">✿</div><div class="scene-plant">♣</div><div class="scene-lantern">♨</div>
+              <div class="scene-caption"><span>▰</span> A warm light on a foggy lane</div>
+            </div>
+            <div class="shop-footer"><div><span class="footer-dot"></span><span id="shopFooterText">The bell is polished. Your shelves are ready.</span></div><span class="tiny-note">YOUR FIRST YEAR · DAY <b id="footerDay">1</b></span></div>
+          </article>
+
+          <article class="customers-card panel">
+            <div class="panel-heading customer-heading"><div><span class="eyebrow">THE DOOR BELL RINGS</span><h2>Today's customers <span class="count-pill" id="customerCount">0</span></h2></div><button id="callCustomerBtn" class="text-action">Next customer <span>→</span></button></div>
+            <div id="customerArea" class="customer-area"></div>
+          </article>
+        </div>
+
+        <aside class="right-column">
+          <article class="inventory-card panel">
+            <div class="panel-heading"><div><span class="eyebrow">KEEP THE SHELVES FULL</span><h2>Your stock</h2></div><button class="quiet-button" id="restockBtn">＋ Restock</button></div>
+            <div class="inventory-list" id="inventoryList"></div>
+            <div class="inventory-foot"><span>Traveling peddler's prices</span><span>refresh each dawn</span></div>
+          </article>
+          <article class="mission-card panel">
+            <div class="panel-heading"><div><span class="eyebrow">A PROMISE IS A PROMISE</span><h2>Village errands</h2></div><span class="quest-spark">✦</span></div>
+            <div id="missionList" class="mission-list"></div>
+            <button id="missionBoardBtn" class="mission-board">Visit the notice board <span>↗</span></button>
+          </article>
+        </aside>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="factions-card panel">
+          <div class="panel-heading"><div><span class="eyebrow">WHO YOU KNOW MATTERS</span><h2>Factions of the vale</h2></div><span class="faction-tip">Higher standing unlocks better rewards</span></div>
+          <div class="faction-list" id="factionList"></div>
+        </article>
+        <article class="night-card panel">
+          <div class="night-top"><div><span class="eyebrow">WHEN THE LANTERNS GLOW</span><h2>After dark</h2></div><div class="moon">☾</div></div>
+          <p>Lock the door, then choose how to spend the night. The vale has its own plans.</p>
+          <div class="night-options">
+            <button class="night-option" data-activity="bandits"><span class="night-icon bandit-icon">⚔</span><span><b>Bandit watch</b><small>Guard the road · risky, rewarding</small></span><i>→</i></button>
+            <button class="night-option" data-activity="hunt"><span class="night-icon hunt-icon">⌖</span><span><b>Gather in the wilds</b><small>Hunt herbs, ore &amp; useful things</small></span><i>→</i></button>
+            <button class="night-option" data-activity="clinic"><span class="night-icon clinic-icon">✚</span><span><b>Doctor's office</b><small>Help the sick · earn trust</small></span><i>→</i></button>
+          </div>
+          <div id="nightResult" class="night-result" aria-live="polite"></div>
+        </article>
+      </section>
+
+      <footer class="footer"><span>HEARTH & HOLLOW <i>·</i> A SMALL TALE IN THE VALE</span><span id="saveStatus">AUTOSAVED TO THIS DEVICE</span></footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+  <script src="app.js"></script>
+</body>
+</html>
